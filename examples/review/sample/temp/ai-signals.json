@@ -1,0 +1,62 @@
+{
+ "meter": {
+  "lang": "en",
+  "type": "technical",
+  "words": 357,
+  "per_1000": 42.0,
+  "verdict": "DEEP-CLEAN",
+  "hard_rules": [],
+  "weak_in_clusters": 0,
+  "loaded": [
+   {
+    "line": 5,
+    "points": 6.0,
+    "opens": "In today's fast-paced world, parents are increasingly eager to give their children every possible cognitive ad"
+   },
+   {
+    "line": 9,
+    "points": 3.0,
+    "opens": "The human brain contains 100 billion neurons [1], and each of them is shaped by experience. Studies show that "
+   },
+   {
+    "line": 17,
+    "points": 3.0,
+    "opens": "Ericsson's 10,000-hour rule proves that talent is a myth: anyone who completes 10,000 hours of deliberate prac"
+   },
+   {
+    "line": 25,
+    "points": 3.0,
+    "opens": "Taken together, these findings form a coherent picture: music and practice shape the developing brain. However"
+   }
+  ],
+  "strong": [
+   {
+    "id": "era-frame",
+    "line": 5,
+    "snippet": "In today's fast-paced world, parents are increasingly eager t"
+   },
+   {
+    "id": "clerk-hedging",
+    "line": 5,
+    "snippet": "ren every possible cognitive advantage. It is important to note that the science of learning has never"
+   },
+   {
+    "id": "anonymous-authority",
+    "line": 9,
+    "snippet": "d each of them is shaped by experience. Studies show that the brain is literally a computer"
+   },
+   {
+    "id": "not-x-but-y",
+    "line": 17,
+    "snippet": "rence between amateurs and experts [4]. This is not just a theory, but a law of human performance."
+   },
+   {
+    "id": "clerk-hedging",
+    "line": 25,
+    "snippet": "ce shape the developing brain. However, it should be noted that some of these results may be preliminar"
+   }
+  ],
+  "flags": []
+ },
+ "hard": []
+}

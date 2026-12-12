@@ -1,0 +1,44 @@
+{
+ "overall": 42.0,
+ "label": "unreliable",
+ "dimensions": {
+  "accuracy": 23.9,
+  "status": 71.4,
+  "bibliography": 21.0,
+  "verifiability": 93.3
+ },
+ "labels": {
+  "accuracy": "unreliable",
+  "status": "needs major revision",
+  "bibliography": "unreliable",
+  "verifiability": "solid"
+ },
+ "claims": 15,
+ "judged": 15,
+ "counts": {
+  "confirmed": 0,
+  "caveat-lost": 0,
+  "status-promoted": 3,
+  "disputed": 1,
+  "number-differs": 1,
+  "wrong-attribution": 3,
+  "source-does-not-say": 3,
+  "source-not-found": 1,
+  "outdated": 1,
+  "false": 1,
+  "unverifiable": 1,
+  "?": 0
+ },
+ "references": 7,
+ "ai_signals": {
+  "verdict": "DEEP-CLEAN",
+  "per_1000": 42.0,
+  "hard": 0
+ },
+ "weights": {
+  "accuracy": 0.4,
+  "status": 0.25,
+  "bibliography": 0.25,
+  "verifiability": 0.1
+ }
+}

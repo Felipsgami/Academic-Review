@@ -1,0 +1,160 @@
+{
+ "offline": false,
+ "refs": [
+  {
+   "line": 29,
+   "marker": "1",
+   "raw": "Azevedo, F. A. C., Carvalho, L. R. B., Grinberg, L. T., Farfel, J. M., Ferretti, R. E. L., Leite, R. E. P., Jacob Filho, W., Lent, R., & Herculano-Houzel, S. (2009). Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain. Journal of Comparative Neurology, 513(5), 532–541. https://doi.org/10.1002/cne.21974",
+   "id": "R1",
+   "doi": "10.1002/cne.21974",
+   "url": "",
+   "year": "2009",
+   "author": "Azevedo",
+   "title": "Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled-up primate brain",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "clean",
+   "found_doi": "",
+   "notes": [],
+   "flags": [],
+   "cited_lines": [
+    9
+   ]
+  },
+  {
+   "line": 31,
+   "marker": "2",
+   "raw": "Rauscher, F. H., Shaw, G. L., & Ky, K. N. (1993). Music and spatial task performance. Nature, 365(6447), 611. https://doi.org/10.1038/365611a0",
+   "id": "R2",
+   "doi": "10.1038/365611a0",
+   "url": "",
+   "year": "1993",
+   "author": "Rauscher",
+   "title": "Music and spatial task performance",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "clean",
+   "found_doi": "",
+   "notes": [],
+   "flags": [],
+   "cited_lines": [
+    13
+   ]
+  },
+  {
+   "line": 33,
+   "marker": "3",
+   "raw": "Wakefield, A. J., Murch, S. H., Anthony, A., et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. The Lancet, 351(9103), 637–641. https://doi.org/10.1016/S0140-6736(97)11096-0",
+   "id": "R3",
+   "doi": "10.1016/S0140-6736(97)11096-0",
+   "url": "https://doi.org/10.1016/S0140-6736(97",
+   "year": "1998",
+   "author": "Wakefield",
+   "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "CORRECTION 10.1016/s0140-6736(04)15715-2; RETRACTION 10.1016/s0140-6736(10)60175-4",
+   "found_doi": "",
+   "notes": [],
+   "flags": [],
+   "cited_lines": [
+    21
+   ]
+  },
+  {
+   "line": 35,
+   "marker": "4",
+   "raw": "Macnamara, B. N., Hambrick, D. Z., & Oswald, F. L. (2014). Deliberate practice and performance in music, games, sports, education, and professions: A meta-analysis. Psychological Science, 25(8), 1608–1618. https://doi.org/10.1177/0956797614535810",
+   "id": "R4",
+   "doi": "10.1177/0956797614535810",
+   "url": "",
+   "year": "2014",
+   "author": "Macnamara",
+   "title": "Deliberate practice and performance in music, games, sports, education, and professions: A meta-analysis",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "CORRECTION 10.1177/0956797618769891",
+   "found_doi": "",
+   "notes": [],
+   "flags": [],
+   "cited_lines": [
+    17
+   ]
+  },
+  {
+   "line": 37,
+   "marker": "5",
+   "raw": "Maslow, A. H. (1943). A theory of human motivation. Psychological Review, 50(4), 370–396. https://doi.org/10.1037/h0054346",
+   "id": "R5",
+   "doi": "10.1037/h0054346",
+   "url": "",
+   "year": "1943",
+   "author": "Maslow",
+   "title": "A theory of human motivation",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "clean",
+   "found_doi": "",
+   "notes": [],
+   "flags": [],
+   "cited_lines": [
+    21
+   ]
+  },
+  {
+   "line": 39,
+   "marker": "6",
+   "raw": "Smith, J., & Lee, K. (2021). Cognitive enhancement through classical music exposure in early childhood. Nature Neuroscience, 24, 1123–1131. https://doi.org/10.1038/s41593-021-99871-4",
+   "id": "R6",
+   "doi": "10.1038/s41593-021-99871-4",
+   "url": "",
+   "year": "2021",
+   "author": "Smith",
+   "title": "Cognitive enhancement through classical music exposure in early childhood",
+   "isbn": "",
+   "exists": "DOI NOT FOUND",
+   "metadata": "?",
+   "editorial": "?",
+   "found_doi": "",
+   "notes": [
+    "the DOI does not resolve in Crossref (check DataCite at doi.org by hand before calling it fabricated)"
+   ],
+   "flags": [],
+   "cited_lines": [
+    13
+   ]
+  },
+  {
+   "line": 41,
+   "marker": "7",
+   "raw": "Rauscher, F. H., Shaw, G. L., & Ky, K. N. (1993). Music and spatial task performance. Nature, 365(6447), 611. https://doi.org/10.1038/365611a0",
+   "id": "R7",
+   "doi": "10.1038/365611a0",
+   "url": "",
+   "year": "1993",
+   "author": "Rauscher",
+   "title": "Music and spatial task performance",
+   "isbn": "",
+   "exists": "yes",
+   "metadata": "ok",
+   "editorial": "clean",
+   "found_doi": "",
+   "notes": [],
+   "flags": [
+    "duplicate of R2",
+    "same DOI as R2"
+   ],
+   "cited_lines": []
+  }
+ ],
+ "orphans": [
+  "[8] cited on line(s) 21, not in the reference list",
+  "Azevedo (2007) on line 9, not in the reference list; the list has R1 (2009): wrong year, or another work?"
+ ],
+ "citations": 9
+}

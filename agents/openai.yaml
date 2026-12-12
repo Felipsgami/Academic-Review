@@ -1,0 +1,4 @@
+interface:
+  display_name: "Academic Review"
+  short_description: "Check a text's references, facts and claims, and grade it with evidence"
+  default_prompt: "Use $academic-review to review this text and check its references: "

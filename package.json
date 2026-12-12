@@ -1,0 +1,11 @@
+{
+  "name": "academic-review",
+  "private": true,
+  "description": "Review a text like a referee who checks everything: references, facts, status, controversies, reasoning, signs of AI writing.",
+  "license": "MIT",
+  "repository": "github:Felipsgami/Academic-Review",
+  "keywords": ["pi-package", "agent-skill", "peer-review", "fact-checking"],
+  "pi": {
+    "skills": ["./"]
+  }
+}

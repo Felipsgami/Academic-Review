@@ -1,0 +1,30 @@
+{
+ "tag": "sample",
+ "source": "sample-article.md",
+ "sha256": "f4ad5a0fe19e51a15f547d9104fa9f64a6ece0ef9f813aa3197f81ce960f382b",
+ "level": "standard",
+ "lang": "",
+ "genre": "academic",
+ "rewrite": true,
+ "created": "2026-12-09",
+ "version": "1.0.0",
+ "words": 647,
+ "gate_runs": [
+  {
+   "date": "2026-12-09T19:14:57",
+   "failed": []
+  },
+  {
+   "date": "2026-12-09T19:17:22",
+   "failed": []
+  },
+  {
+   "date": "2026-12-09T19:25:55",
+   "failed": []
+  },
+  {
+   "date": "2026-12-09T19:27:12",
+   "failed": []
+  }
+ ]
+}
