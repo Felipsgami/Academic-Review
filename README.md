@@ -5,7 +5,6 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml"><img src="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/references-4%20levels%20checked-C42021" alt="references checked at 4 levels">
 <img src="https://img.shields.io/badge/verdicts-11%2C%20each%20with%20evidence-A8842F" alt="11 verdicts">
 <img src="https://img.shields.io/badge/gate-27%20checks-2E5A55" alt="27 gate checks">
