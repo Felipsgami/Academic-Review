@@ -213,7 +213,8 @@ def main():
     out = {"banner.svg": banner(), "pipeline.svg": pipeline(), "references.svg": references(),
            "planted.svg": planted_chart(), "sample.svg": sample_chart(), "trio.svg": trio()}
     for name, s in out.items():
-        (HERE / name).write_text(s, encoding="utf-8", newline="\n")
+        with open(HERE / name, "w", encoding="utf-8", newline="\n") as f:
+            f.write(s)
         print("wrote", name)
 
 

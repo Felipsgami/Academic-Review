@@ -62,7 +62,8 @@ def read(p):
 
 def write(p, text):
     Path(p).parent.mkdir(parents=True, exist_ok=True)
-    Path(p).write_text(text, encoding="utf-8", newline="\n")
+    with open(p, "w", encoding="utf-8", newline="\n") as f:   # Path.write_text takes newline= only from 3.10
+        f.write(text)
 
 
 def load_run(w):

@@ -9,6 +9,7 @@
 - An entry Crossref does not know is looked up in Europe PMC by title, year and first author.
 
 ### Fixed
+- The engine runs on Python 3.9 again: it used an argument of `Path.write_text` that only exists from 3.10.
 - A service that refuses to answer (OpenAlex's daily limit, for one) is now named under the table; before, its silence read as a clean result. After three refusals the host is asked once per entry instead of three times.
 
 ### Tests
