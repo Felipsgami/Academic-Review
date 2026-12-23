@@ -11,7 +11,8 @@ a report through until its ledgers are complete.
   siblings                        which sister skills are installed, and where
   inventory <tag>                 checkable claims → claims.md; status sweeps → temp/inventory.md
   refs <tag> [--offline]          every reference: existence, metadata, retraction or correction;
-                                  citations against the reference list → temp/references.md
+                                  citations against the reference list → temp/references.md;
+                                  registered trials behind them → temp/trials.md
   signals <tag>                   signs of AI writing → temp/ai-signals.md (Humanize-Text's meter
                                   when installed)
   score <tag>                     grades per dimension, computed from the ledgers
@@ -33,7 +34,7 @@ except Exception:
     pass
 
 HERE = Path(__file__).resolve().parent
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 LEVELS = ("light", "standard", "deep")
 VERDICTS = ("confirmed", "caveat-lost", "status-promoted", "disputed", "number-differs", "wrong-attribution",
             "source-does-not-say", "source-not-found", "outdated", "false", "unverifiable")
@@ -707,12 +708,13 @@ def title_match(cr_title, raw):
     return sum(1 for x in tt if x in rr) / len(tt)
 
 
-ALLOWED = {"api.crossref.org", "api.openalex.org"}
+ALLOWED = {"api.crossref.org", "api.openalex.org", "www.ebi.ac.uk", "clinicaltrials.gov"}
 
 
 class Net:
     def __init__(self, cache_path, offline=False):
         self.cache_path, self.offline = cache_path, offline
+        self.limited = set()     # hosts that kept answering 429: asked once from then on, not three times
         self.cache = json.loads(read(cache_path)) if cache_path.exists() else {}
         email = (os.environ.get("REVIEW_CONTACT_EMAIL") or os.environ.get("RESEARCH_CONTACT_EMAIL") or "").strip()
         self.ua = f"academic-review/{VERSION} (+https://github.com/Felipsgami/Academic-Review" + (f"; mailto:{email}" if email else "") + ")"
@@ -732,6 +734,9 @@ class Net:
                 break
             except HTTPError as e:
                 res = {"status": e.code}
+                if e.code == 429 and (attempt == 2 or host in self.limited):
+                    self.limited.add(host)
+                    break
                 if e.code in (429, 500, 502, 503, 504):
                     time.sleep(2 * (attempt + 1))
                     continue
@@ -744,6 +749,120 @@ class Net:
             self.cache[url] = res
             write(self.cache_path, json.dumps(self.cache, ensure_ascii=False))
         return res
+
+
+# Europe PMC's labels for a notice ABOUT the paper (MEDLINE's indexing). "Retraction of" and the like mean
+# that the record is itself the notice, and are left out.
+NOTICE_IN = {"retraction in": "RETRACTION", "partial retraction in": "PARTIAL RETRACTION", "retracted and republished in": "RETRACTION",
+             "expression of concern in": "EXPRESSION OF CONCERN", "erratum in": "ERRATUM",
+             "corrected and republished in": "CORRECTED AND REPUBLISHED", "republished in": "REPUBLISHED", "update in": "UPDATE"}
+NOTICE_WORDS = ("RETRACT", "CORRECT", "ERRAT", "CONCERN", "WITHDRAW", "REPUBLISHED", "UPDATE")
+NCT_RX = re.compile(r"\bNCT\d{8}\b", re.I)
+
+
+def epmc(net, query, n=5):
+    """(records, problem). A service that does not answer is a problem to report, never an empty result."""
+    res = net.get("www.ebi.ac.uk", "/europepmc/webservices/rest/search",
+                  {"query": query, "format": "json", "resultType": "core", "pageSize": n})
+    if res["status"] != 200:
+        return [], f"Europe PMC not checked ({res['status']})"
+    return (res["data"].get("resultList") or {}).get("result", []), ""
+
+
+def second_opinion(r, doi, net):
+    """Notices, published comments and trial numbers that MEDLINE links to the paper, through Europe PMC."""
+    recs, problem = epmc(net, f'DOI:"{doi}"')
+    if problem:
+        r["notes"].append(problem)
+        return
+    if not recs:
+        return
+    x = next((y for y in recs if y.get("source") == "MED"), recs[0])
+    types = (x.get("pubTypeList") or {}).get("pubType", [])
+    known, found, comments = r["editorial"].lower(), [], []
+    for c in (x.get("commentCorrectionList") or {}).get("commentCorrection", []):
+        label, ref = (c.get("type") or "").strip().lower(), c.get("reference") or ""
+        m = DOI_RX.search(ref)
+        ident = clean_doi(m.group(0)) if m else f"PMID {c['id']}" if c.get("id") else ref[:60]
+        if label in NOTICE_IN and ident.lower() not in known:
+            found.append(f"{NOTICE_IN[label]} {ident}")
+        elif label == "comment in":
+            comments.append(ident)
+    if "Retracted Publication" in types and "retract" not in known and not any("RETRACT" in f for f in found):
+        found.append("RETRACTION (MEDLINE)")
+    if found:
+        have = [] if r["editorial"] in ("clean", "?") else r["editorial"].split("; ")
+        r["editorial"] = "; ".join(sorted(have + found, key=lambda s: "RETRACT" not in s))
+    if comments:
+        r["comments"] = list(dict.fromkeys(comments))
+        r["notes"].append(f"{len(r['comments'])} published comment(s), leads to a dispute: " + ", ".join(r["comments"][:3]))
+    if x.get("source") == "PPR":
+        r["preprint"] = True
+    r["pmid"], r["pub_year"] = x.get("pmid", ""), x.get("pubYear", "")
+    r["is_trial"] = any("trial" in t.lower() for t in types)
+    r["ncts"] = sorted({n.upper() for n in NCT_RX.findall(x.get("abstractText") or "")})
+
+
+def preprint_note(r, msg, net):
+    """Was the cited preprint published since? Crossref's link first, then a title search in MEDLINE, whose
+    hits are candidates to open. Finding nothing proves nothing."""
+    title = (msg.get("title") or [""])[0]
+    rel = (msg.get("relation") or {}).get("is-preprint-of") or []
+    if rel:
+        r["notes"].insert(0, f"preprint, published as {rel[0].get('id', '')}: cite and check the published version")
+        return
+    want = set(tokens(title))
+    core = " ".join(sorted((t for t in want if len(t) > 4), key=lambda t: (-len(t), t))[:5])
+    fam = ((msg.get("author") or [{}])[0] or {}).get("family", "").replace('"', "")
+    recs, problem = epmc(net, f"TITLE:({core})" + (f' AND AUTH:"{fam}"' if fam else "") + " AND SRC:MED", 10) if core else ([], "")
+    cand = [x for x in recs if x.get("doi") and len(want & set(tokens(x.get("title")))) >= 0.6 * len(want | set(tokens(x.get("title"))))]
+    r["notes"].insert(0, "preprint, " + (f"possibly published as {cand[0]['doi']} ({cand[0].get('pubYear', '')}): open it and compare" if cand
+                                         else problem or "no published version found, which does not prove there is none"))
+
+
+def trial_record(nct, net):
+    res = net.get("clinicaltrials.gov", f"/api/v2/studies/{nct}")
+    if res["status"] != 200:
+        return {"nct": nct, "problem": "NOT FOUND in ClinicalTrials.gov" if res["status"] in (400, 404) else f"not checked ({res['status']})"}
+    p = res["data"].get("protocolSection", {})
+    st, des = p.get("statusModule", {}), p.get("designModule", {})
+    start, first = (st.get("startDateStruct") or {}).get("date", ""), st.get("studyFirstSubmitDate", "")
+    enr = des.get("enrollmentInfo", {})
+    pick = lambda k: [o.get("measure", "") + (f" [{o['timeFrame']}]" if o.get("timeFrame") else "") for o in p.get("outcomesModule", {}).get(k, [])]
+    return {"nct": nct, "title": p.get("identificationModule", {}).get("briefTitle", ""), "status": st.get("overallStatus", ""),
+            "enrolment": f"{enr.get('count', '?')} ({(enr.get('type') or '?').lower()})", "registered": first, "start": start,
+            # compared at the precision both dates have
+            "late": bool(first and start and first[:len(start)] > start),
+            "results": bool(res["data"].get("hasResults")), "primary": pick("primaryOutcomes"), "secondary": pick("secondaryOutcomes")}
+
+
+def trials_of(results, text, net):
+    """Registered trials behind the text: numbers it prints, numbers in the abstracts of the trials it cites,
+    and records that list a cited trial report as their publication."""
+    links = {}
+    for m in NCT_RX.finditer(text):
+        links.setdefault(m.group(0).upper(), []).append("text")
+    problems = []
+    for x in results:
+        ncts = list(x.get("ncts") or []) if x.get("is_trial") else []
+        if x.get("is_trial") and not ncts and x.get("pmid"):
+            res = net.get("clinicaltrials.gov", "/api/v2/studies", {"query.term": f"AREA[ReferencePMID]{x['pmid']}", "pageSize": 20})
+            if res["status"] != 200:
+                problems.append(f"{x['id']}: registry not searched ({res['status']})")
+            for s in (res.get("data") or {}).get("studies", []):
+                ps = s.get("protocolSection", {})
+                begun = (ps.get("statusModule", {}).get("startDateStruct") or {}).get("date", "")
+                if begun and x.get("pub_year") and begun[:4] > x["pub_year"]:
+                    continue     # started after the paper came out: another study that cites it, whatever its label
+                # BACKGROUND means that another study only cites the paper
+                if any(str(r.get("pmid")) == str(x["pmid"]) and r.get("type") in ("RESULT", "DERIVED")
+                       for r in (ps.get("referencesModule") or {}).get("references", [])):
+                    ncts.append(ps.get("identificationModule", {}).get("nctId", ""))
+        for n in filter(None, ncts):
+            links.setdefault(n, []).append(x["id"])
+        if x.get("is_trial") and not ncts and not any(p.startswith(x["id"] + ":") for p in problems):
+            problems.append(f"{x['id']}: a trial with no registration found in ClinicalTrials.gov (it may be in another registry, or older than registration)")
+    return [{**trial_record(n, net), "linked": sorted(set(v))} for n, v in sorted(links.items())], problems
 
 
 def check_ref(e, net):
@@ -765,7 +884,7 @@ def check_ref(e, net):
     elif e["title"] or e["author"]:
         q = " ".join(x for x in (e["author"], e["year"], e["title"] or e["raw"][:200]) if x)
         res = net.get("api.crossref.org", "/works", {"query.bibliographic": q[:300], "rows": 3,
-                                                      "select": "DOI,title,issued,author,type,container-title,updated-by"})
+                                                      "select": "DOI,title,issued,author,type,container-title,updated-by,relation"})
         if res["status"] == 200:
             best, score = None, 0.0
             for it in res["data"]["message"].get("items", []):
@@ -782,6 +901,9 @@ def check_ref(e, net):
             elif best and score >= 0.5:
                 r["exists"], r["found_doi"] = f"?? weak match {score:.2f}", best.get("DOI", "")
                 r["notes"].append(f"weak match, open it before using: {(best.get('title') or [''])[0][:90]}")
+            elif (alt := epmc_by_title(e, net)):
+                r["exists"], r["found_doi"] = "likely (Europe PMC)", alt.get("doi", "")
+                r["notes"].append(f"found in Europe PMC, not in Crossref: {alt['source']}/{alt['id']}")
             else:
                 r["exists"] = "not in Crossref"
                 r["notes"].append("books, chapters, web pages and grey literature are often outside Crossref: check by hand")
@@ -809,9 +931,25 @@ def check_ref(e, net):
         doi = e["doi"] or r["found_doi"]
         if doi:
             oa = net.get("api.openalex.org", "/works/https://doi.org/" + quote(doi, safe="/:;()"), {"select": "is_retracted"})
+            if oa["status"] not in (200, 404):
+                r["openalex"] = f"not checked ({oa['status']})"
             if oa["status"] == 200 and oa["data"].get("is_retracted") and "RETRACT" not in r["editorial"]:
                 r["editorial"] = ("RETRACTION (OpenAlex)" if r["editorial"] == "clean" else r["editorial"] + "; RETRACTION (OpenAlex)")
+            # A weak match may be another work: its notices and trials would be pinned on the wrong entry
+            if not r["exists"].startswith("??"):
+                second_opinion(r, doi, net)
+        if not r["exists"].startswith("??") and (msg.get("type") == "posted-content" or r.get("preprint")):
+            preprint_note(r, msg, net)
     return r
+
+
+def epmc_by_title(e, net):
+    """For an entry Crossref does not know: the one Europe PMC record with its title, year and first author."""
+    if len(tokens(e["title"])) < 3 or not (e["year"] and e["author"]):
+        return None
+    recs, _ = epmc(net, 'TITLE:"' + re.sub(r'[\\"]', " ", e["title"]) + f'" AND PUB_YEAR:{e["year"]}')
+    hits = [x for x in recs if title_match(x.get("title"), e["raw"]) >= 0.9 and fold(e["author"]) in fold(x.get("authorString"))]
+    return hits[0] if len(hits) == 1 else None
 
 
 def citations(body_units):
@@ -903,13 +1041,56 @@ def cmd_refs(a):
         note = "; ".join(x["flags"] + x["notes"])
         out.append(f"| {x['id']} | {cell(x['raw'], 160)} | {cell(ident, 60)} | {cell(x['exists'], 40)} | {cell(x['metadata'], 120)} | "
                    f"{cell(x['editorial'], 80)} | {cl} | ? | {cell(note, 200)} |")
+    silent = [x["id"] for x in results if x.get("openalex")]
+    if silent and not a.offline:
+        out += ["", f"OpenAlex's retraction flag was {next(x['openalex'] for x in results if x.get('openalex'))} for {', '.join(silent)}: "
+                    "for those rows the editorial state rests on Crossref and MEDLINE alone."]
     out += ["", "## Citations with no entry"] + ([f"- {o}" for o in orphans] or ["- none"])
+    trials, trial_problems = trials_of(results, text, net)
+    if trials or trial_problems:
+        write_trials(w, a.tag, trials, trial_problems)
     write(w / "temp" / "references.md", "\n".join(out) + "\n")
-    write(w / "temp" / "references.json", json.dumps({"offline": a.offline, "refs": results, "orphans": orphans,
+    write(w / "temp" / "references.json", json.dumps({"offline": a.offline, "refs": results, "orphans": orphans, "trials": trials,
                                                       "citations": len(nums) + len(ay)}, ensure_ascii=False, indent=1))
     bad = [x for x in results if x["exists"].startswith(("DOI NOT", "not in")) or "another work" in x["metadata"]
-           or any(k in x["editorial"] for k in ("RETRACT", "CORRECT", "ERRAT", "CONCERN", "WITHDRAW"))]
+           or any(k in x["editorial"] for k in NOTICE_WORDS)]
     print(f"{len(refs)} references · {len(bad)} to look at · {len(orphans)} orphan citations → {w / 'temp' / 'references.md'}")
+    if trials or trial_problems:
+        print(f"{len(trials)} registered trial(s) to compare with the text → {w / 'temp' / 'trials.md'}")
+
+
+def write_trials(w, tag, trials, problems):
+    path = w / "temp" / "trials.md"
+    kept = parse_trials(path)          # a second run of refs keeps the judgements already written
+    out = [f"# Registered trials · {tag}", "",
+           "What was planned, to compare with what the text says was found. Agrees: yes · partly · no · unchecked (with a note). A registry",
+           "entry can be edited: when an outcome matters, open the record's history.", "",
+           "| Trial | Linked to | Registered primary outcomes | Enrolment | Registered / started | Status | Agrees | Note |",
+           "|---|---|---|---|---|---|---|---|"]
+    for t in trials:
+        old = kept.get(t["nct"], {})
+        if t.get("problem"):
+            mid = f"{t['problem']} | | | "
+        else:
+            mid = (f"{cell('; '.join(t['primary']) or 'none registered', 400)} | {t['enrolment']} | {t['registered'] or '?'} / {t['start'] or '?'}"
+                   + (" REGISTERED AFTER THE START" if t["late"] else "") + f" | {t['status']}, results {'posted' if t['results'] else 'not posted'}")
+        out.append(f"| {t['nct']} | {', '.join(t['linked'])} | {mid} | {old.get('agrees') or '?'} | {cell(old.get('note', ''), 400)} |")
+    sec = [t for t in trials if t.get("secondary")]
+    if sec:
+        out += ["", "## Registered secondary outcomes"] + [f"- **{t['nct']}**: {cell('; '.join(t['secondary']), 1200)}" for t in sec]
+    if problems:
+        out += ["", "## Not settled"] + [f"- {p}" for p in problems]
+    write(path, "\n".join(out) + "\n")
+
+
+def parse_trials(path):
+    out = {}
+    for ln in read(path).splitlines() if Path(path).exists() else []:
+        if re.match(r"^\|\s*NCT\d{8}\s*\|", ln):
+            c = split_row(ln)
+            if len(c) >= 8:
+                out[c[0]] = {"agrees": c[6].strip().lower(), "note": c[7]}
+    return out
 
 
 def parse_refs_ledger(path):
@@ -1136,6 +1317,11 @@ def cmd_gate(a):
     if level != "light" and refs:
         unj = [k for k, v in sup.items() if v["supports"] in ("", "?")]
         check("references-judged", not unj, "fill 'Supports' for: " + ", ".join(unj[:20]))
+    if level != "light" and (refs or {}).get("trials"):
+        tr = parse_trials(w / "temp" / "trials.md")
+        unj = [t["nct"] for t in refs["trials"] if tr.get(t["nct"], {}).get("agrees", "?") not in ("yes", "partly", "no", "unchecked")
+               or (tr[t["nct"]]["agrees"] != "yes" and len(tr[t["nct"]]["note"]) < 10)]
+        check("trials-compared", not unj, "in temp/trials.md, fill 'Agrees' (and a note unless it is yes) for: " + ", ".join(unj[:20]))
     rp = w / "report.md"
     check("report-exists", rp.exists(), "write report.md from references/report.md")
     if rp.exists():
@@ -1146,7 +1332,7 @@ def cmd_gate(a):
         absent = [i for i in probs if not re.search(rf"\b{re.escape(i)}\b", rep)]
         check("report-covers-problems", not absent, "problem claims not mentioned in the report: " + ", ".join(absent[:20]))
         bad_refs = [x["id"] for x in (refs or {}).get("refs", []) if x["exists"].startswith(("DOI NOT", "not in")) or "another work" in x["metadata"]
-                    or any(k in x["editorial"] for k in ("RETRACT", "CORRECT", "ERRAT", "CONCERN", "WITHDRAW")) or x["flags"]]
+                    or any(k in x["editorial"] for k in NOTICE_WORDS) or x["flags"]]
         absent_r = [i for i in bad_refs if not re.search(rf"\b{re.escape(i)}\b", rep)]
         check("report-covers-references", not absent_r, "flagged references not mentioned in the report: " + ", ".join(absent_r[:20]))
         sp = w / "temp" / "score.json"

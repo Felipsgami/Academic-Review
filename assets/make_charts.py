@@ -96,7 +96,7 @@ def pipeline():
 def references():
     levels = [("1", "Exists?", "Crossref by DOI, or a bibliographic match; doi.org for DataCite", "engine", "R6: DOI registered nowhere"),
               ("2", "Metadata match?", "authors, year, title and venue belong to one work", "engine", "Azevedo cited as 2007, entry 2009"),
-              ("3", "Retracted or corrected?", "Crossref updated-by, OpenAlex is_retracted", "engine", "R3 retracted 2010; R4 corrected 2018"),
+              ("3", "Retracted or corrected?", "Crossref, OpenAlex and MEDLINE notices", "engine", "R3 retracted 2010; R4 corrected 2018"),
               ("4", "Says what the sentence says?", "the reviewer reads the source where the text leans on it", "reviewer", "R1, R4, R5 cited for what they do not say")]
     W, H = 1200, 400
     b = [t(40, 46, "Four ways a reference fails, from easy to find to the one that matters most", "ink serif", 24, weight="bold"),

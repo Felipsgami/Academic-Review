@@ -8,8 +8,8 @@
 <a href="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml"><img src="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/r%C3%A9f%C3%A9rences-4%20niveaux%20v%C3%A9rifi%C3%A9s-C42021" alt="références vérifiées à 4 niveaux">
 <img src="https://img.shields.io/badge/verdicts-11%2C%20chacun%20avec%20sa%20preuve-A8842F" alt="11 verdicts">
-<img src="https://img.shields.io/badge/barri%C3%A8re-27%20contr%C3%B4les-2E5A55" alt="27 contrôles">
-<img src="https://img.shields.io/badge/tests-22-2E5A55" alt="22 tests">
+<img src="https://img.shields.io/badge/barri%C3%A8re-28%20contr%C3%B4les-2E5A55" alt="28 contrôles">
+<img src="https://img.shields.io/badge/tests-30-2E5A55" alt="30 tests">
 <img src="https://img.shields.io/badge/acc%C3%A8s-l%C3%A9gal%20uniquement-2E5A55" alt="accès légal uniquement">
 <img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT">
 <img src="https://img.shields.io/badge/python-3.9%2B%2C%20biblioth%C3%A8que%20standard-blue" alt="python 3.9+, bibliothèque standard uniquement">
@@ -23,7 +23,7 @@ Elle fonctionne dans tout agent qui lit le format ouvert [Agent Skills](https://
 
 | | |
 |---|---|
-| **Vérifie les références** | existence (Crossref, doi.org), métadonnées, rétractations et corrections (Crossref, OpenAlex), et si chaque source dit ce pour quoi elle est citée |
+| **Vérifie les références** | existence (Crossref, doi.org), métadonnées, rétractations et corrections (Crossref, OpenAlex, MEDLINE), et si chaque source dit ce pour quoi elle est citée |
 | **Vérifie les affirmations** | chaque phrase vérifiable devient une ligne du registre, avec l'un des 11 verdicts et sa preuve |
 | **Repère** | erreurs de statut, controverses cachées, conclusions qui dépassent les données, lectures statistiques erronées, références inventées ou en double |
 | **Note** | exactitude, statut, bibliographie et vérifiabilité, calculées à partir des registres, jamais saisies par le relecteur |
@@ -46,6 +46,8 @@ L'IA a rendu ces erreurs moins chères à produire et plus difficiles à voir : 
 <p align="center"><img src="assets/references.svg" alt="Quatre niveaux de vérification des références : existe, métadonnées, rétractée ou corrigée (mécaniques), et dit ce que dit la phrase (le relecteur la lit)" width="100%"></p>
 
 **Références.** `review.py refs` interroge Crossref et OpenAlex pour chaque entrée et rapproche les citations du corps de la liste : citations sans entrée, entrées jamais citées, auteur cité avec une autre année, doublons, un même DOI sur deux œuvres différentes, et les traces qu'un outil laisse dans la liste qu'il a construite (dates de consultation en 1970, « résumé obtenu par recherche web »). Le relecteur lit ensuite chaque source citée là où le texte s'appuie sur elle et note si elle soutient la phrase : le niveau qu'aucun outil n'atteint.
+
+**Le registre public.** Pour les articles de sciences de la vie, `refs` lit aussi ce que MEDLINE rattache à chacun, par Europe PMC : errata que l'éditeur n'a jamais enregistrés, rétractations et commentaires publiés, qui sont les pistes d'une controverse. La version publiée d'une prépublication citée est recherchée. Quand le texte cite un essai clinique, ou en donne le numéro, `temp/trials.md` montre les critères et l'effectif enregistrés sur ClinicalTrials.gov, que le relecteur compare avec ce que le texte dit avoir été trouvé ; la barrière attend cette comparaison.
 
 **Affirmations.** `review.py inventory` transforme chaque phrase vérifiable en ligne de `claims.md` : chiffres, dates, citations, citations textuelles, lois et effets nommés, schémas numérotés, autorité anonyme, attributions. Le relecteur ajoute les thèses du texte et marque les affirmations centrales. Chaque ligne reçoit un verdict et sa preuve :
 
@@ -85,7 +87,7 @@ Les étapes en rouge sont mécaniques ; les autres sont la lecture du relecteur,
 | `standard` | toutes les lignes | + si chaque source citée soutient le texte | un article, un chapitre |
 | `deep` | toutes les lignes | + le texte intégral lu pour chaque affirmation centrale, et la littérature que le texte aurait dû citer | un chapitre de thèse, un paper avant soumission |
 
-**La barrière** (`review.py gate`) exécute jusqu'à 27 contrôles et bloque la remise tant qu'ils ne passent pas : original inchangé, chaque affirmation requise jugée avec une preuve valable, les invérifiables avec la portée de la recherche, thèses énoncées, références jugées, chaque affirmation problématique et chaque référence signalée nommées dans le rapport, la note calculée affichée telle quelle, aucun résidu de chatbot ; et, avec une version corrigée, chaque problème traité dans le journal des modifications, phrases fausses supprimées, aucun chiffre ni DOI ajouté sans source, aucun nouveau tic d'IA. Un contrôle qui échoue se règle en faisant le travail qu'il nomme, jamais en modifiant un registre.
+**La barrière** (`review.py gate`) exécute jusqu'à 28 contrôles et bloque la remise tant qu'ils ne passent pas : original inchangé, chaque affirmation requise jugée avec une preuve valable, les invérifiables avec la portée de la recherche, thèses énoncées, références jugées, chaque affirmation problématique et chaque référence signalée nommées dans le rapport, la note calculée affichée telle quelle, aucun résidu de chatbot ; et, avec une version corrigée, chaque problème traité dans le journal des modifications, phrases fausses supprimées, aucun chiffre ni DOI ajouté sans source, aucun nouveau tic d'IA. Un contrôle qui échoue se règle en faisant le travail qu'il nomme, jamais en modifiant un registre.
 
 ## Notes
 
@@ -180,6 +182,7 @@ academic-review/
 
 - Le relecteur juge l'appui en lisant. Une source derrière un mur payant est notée comme non vérifiée ou lue au travers d'une source secondaire ouverte, signalée comme telle ; elle n'est jamais devinée ni récupérée dans une bibliothèque fantôme.
 - Crossref et OpenAlex couvrent la plupart des articles de revue et peu de livres, chapitres, rapports et pages web ; ceux-là sont vérifiés à la main, et le rapport le dit.
+- Les essais ne sont cherchés que dans ClinicalTrials.gov ; un essai enregistré ailleurs (ISRCTN, EudraCT, ReBEC) y figure comme introuvable, à vérifier à la main.
 - Les balayages du moteur utilisent des motifs en anglais, portugais, espagnol, français et allemand. Les autres langues ont la vérification des références et la lecture du relecteur, sans les balayages.
 - Les notes mesurent ce que consignent les registres. Une relecture qui a vérifié peu d'affirmations a une note bâtie sur peu d'affirmations ; la vérifiabilité et la section « ce qui n'a pas pu être vérifié » le montrent.
 - L'exemple est un article écrit par l'auteur de la skill. Il n'existe pas encore de benchmark de relectures complètes.

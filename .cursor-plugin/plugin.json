@@ -1,0 +1,12 @@
+{
+  "name": "academic-review",
+  "description": "Review a text like a referee who checks everything: references, facts, status, controversies, reasoning, signs of AI writing. Graded report with evidence; corrected version on request.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Felipsgami"
+  },
+  "homepage": "https://github.com/Felipsgami/Academic-Review",
+  "repository": "https://github.com/Felipsgami/Academic-Review",
+  "license": "MIT",
+  "keywords": ["peer-review", "fact-checking", "references", "academic-writing"]
+}

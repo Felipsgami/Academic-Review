@@ -8,8 +8,8 @@
 <a href="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml"><img src="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/referencias-4%20niveles%20comprobados-C42021" alt="referencias comprobadas en 4 niveles">
 <img src="https://img.shields.io/badge/veredictos-11%2C%20cada%20uno%20con%20evidencia-A8842F" alt="11 veredictos">
-<img src="https://img.shields.io/badge/puerta-27%20comprobaciones-2E5A55" alt="27 comprobaciones">
-<img src="https://img.shields.io/badge/tests-22-2E5A55" alt="22 tests">
+<img src="https://img.shields.io/badge/puerta-28%20comprobaciones-2E5A55" alt="28 comprobaciones">
+<img src="https://img.shields.io/badge/tests-30-2E5A55" alt="30 tests">
 <img src="https://img.shields.io/badge/acceso-solo%20legal-2E5A55" alt="solo acceso legal">
 <img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT">
 <img src="https://img.shields.io/badge/python-3.9%2B%2C%20solo%20biblioteca%20est%C3%A1ndar-blue" alt="python 3.9+, solo biblioteca estándar">
@@ -23,7 +23,7 @@ Funciona en cualquier agente que lea el formato abierto [Agent Skills](https://a
 
 | | |
 |---|---|
-| **Comprueba referencias** | existencia (Crossref, doi.org), metadatos, retractaciones y correcciones (Crossref, OpenAlex) y si cada fuente dice aquello para lo que se cita |
+| **Comprueba referencias** | existencia (Crossref, doi.org), metadatos, retractaciones y correcciones (Crossref, OpenAlex, MEDLINE) y si cada fuente dice aquello para lo que se cita |
 | **Comprueba afirmaciones** | cada frase verificable se convierte en una fila del registro, con uno de 11 veredictos y su evidencia |
 | **Encuentra** | errores de estatus, controversias ocultas, conclusiones que van más allá de los datos, lecturas estadísticas erróneas, referencias inventadas o duplicadas |
 | **Califica** | exactitud, estatus, bibliografía y verificabilidad, calculadas a partir de los registros, nunca tecleadas por el revisor |
@@ -46,6 +46,8 @@ La IA abarató esos errores y los hizo más difíciles de ver: una lista de refe
 <p align="center"><img src="assets/references.svg" alt="Cuatro niveles de comprobación de referencias: existe, metadatos, retractada o corregida (mecánicos) y dice lo que dice la frase (lo lee el revisor)" width="100%"></p>
 
 **Referencias.** `review.py refs` consulta cada entrada en Crossref y OpenAlex y concilia las citas del cuerpo con la lista: citas sin entrada, entradas nunca citadas, un autor citado con otro año, duplicados, un mismo DOI en dos obras distintas y las huellas que deja una herramienta en la lista que construyó (fechas de acceso de 1970, «resumen obtenido mediante búsqueda web»). Después el revisor lee cada fuente citada donde el texto se apoya en ella y registra si sostiene la frase: el nivel que ninguna herramienta hace.
+
+**El registro público.** En los artículos de ciencias de la vida, `refs` lee también lo que MEDLINE vincula con cada uno, a través de Europe PMC: erratas que la editorial nunca registró, retractaciones y comentarios publicados, que son pistas de una disputa. De un preprint citado se busca la versión publicada. Cuando el texto cita un ensayo clínico, o trae su número, `temp/trials.md` muestra los resultados y el número de participantes registrados en ClinicalTrials.gov, para que el revisor los compare con lo que el texto dice que se halló; la puerta espera esa comparación.
 
 **Afirmaciones.** `review.py inventory` convierte cada frase verificable en una fila de `claims.md`: cifras, fechas, citas, citas textuales, leyes y efectos con nombre, esquemas numerados, autoridad anónima, atribuciones. El revisor añade las tesis del texto y marca las afirmaciones centrales. Cada fila recibe un veredicto y su evidencia:
 
@@ -85,7 +87,7 @@ Los pasos en rojo son mecánicos; los demás son la lectura del revisor, escrita
 | `standard` | todas las filas | + si cada fuente citada sostiene el texto | un artículo, un capítulo |
 | `deep` | todas las filas | + el texto completo leído para cada afirmación central, y la literatura que el texto debió citar | un capítulo de tesis, un paper antes del envío |
 
-**La puerta** (`review.py gate`) ejecuta hasta 27 comprobaciones y no deja entregar hasta que pasan: original intacto, cada afirmación exigida juzgada con evidencia válida, las no verificables con el alcance de la búsqueda, tesis declaradas, referencias juzgadas, cada afirmación con problema y cada referencia señalada nombradas en el informe, la calificación calculada mostrada tal cual, ningún resto de chatbot; y, con versión corregida, cada problema tratado en el registro de cambios, frases falsas eliminadas, ningún número ni DOI añadido sin fuente, ningún tic de IA nuevo. Una comprobación que falla se arregla haciendo el trabajo que nombra, nunca editando un registro.
+**La puerta** (`review.py gate`) ejecuta hasta 28 comprobaciones y no deja entregar hasta que pasan: original intacto, cada afirmación exigida juzgada con evidencia válida, las no verificables con el alcance de la búsqueda, tesis declaradas, referencias juzgadas, cada afirmación con problema y cada referencia señalada nombradas en el informe, la calificación calculada mostrada tal cual, ningún resto de chatbot; y, con versión corregida, cada problema tratado en el registro de cambios, frases falsas eliminadas, ningún número ni DOI añadido sin fuente, ningún tic de IA nuevo. Una comprobación que falla se arregla haciendo el trabajo que nombra, nunca editando un registro.
 
 ## Calificaciones
 
@@ -180,6 +182,7 @@ academic-review/
 
 - El revisor juzga el apoyo leyendo. Una fuente tras un muro de pago se registra como no comprobada o se lee a través de una fuente secundaria abierta, dicho así; nunca se adivina ni se descarga de una biblioteca en la sombra.
 - Crossref y OpenAlex cubren la mayoría de los artículos de revista y pocos libros, capítulos, informes y páginas web; esos se comprueban a mano, y el informe lo dice.
+- Los ensayos se buscan solo en ClinicalTrials.gov; uno registrado en otro lugar (ISRCTN, EudraCT, ReBEC) figura como no encontrado allí, para comprobarlo a mano.
 - Los barridos del motor usan patrones en inglés, portugués, español, francés y alemán. Otros idiomas reciben la comprobación de referencias y la lectura del revisor, sin los barridos.
 - Las calificaciones miden lo que registran los registros. Una revisión que comprobó pocas afirmaciones tiene una nota construida sobre pocas afirmaciones; la verificabilidad y la sección «lo que no se pudo comprobar» lo muestran.
 - El ejemplo es un artículo escrito por el autor de la skill. Aún no hay un benchmark de revisiones completas.

@@ -73,7 +73,7 @@ reviewed (tables that did not convert, out-of-scope sections), offline checks.
 
 <!-- ar:method -->
 ## How this review was done
-Level, date, databases and tools used (Crossref, OpenAlex, the sister skills if installed), how
+Level, date, databases and tools used (Crossref, OpenAlex, MEDLINE through Europe PMC, ClinicalTrials.gov, the sister skills if installed), how
 many claims and references were checked and how, and anything the reviewer decided without asking.
 ```
 
@@ -81,7 +81,7 @@ many claims and references were checked and how, and anything the reviewer decid
 Write for the author, who will have to fix it, and for a reader deciding whether to trust it. Name the error, the evidence and the fix; do not editorialise ("sloppy", "obviously"). Credit what is right: a section with no findings gets one sentence saying so. A finding the reviewer is unsure of is stated with its uncertainty and its evidence, never inflated to fill the report.
 
 ## The gate
-`review.py gate <tag>` must pass before delivery. It checks: the original is unchanged; the request is recorded; inventory, references and signals ran; every required claim has a verdict from the vocabulary with valid evidence (a source note that exists, a reference row, a DOI or a URL); unverifiable rows say where you searched; theses were stated (standard and deep); references have *Supports* filled (standard and deep); central confirmed claims rest on a source you read (deep); the report has every section marker, names every problem claim and every flagged reference, shows the computed overall grade, and carries no chatbot residue, placeholders or process notes. With a rewrite, it also checks `revised.md` (see `rewrite.md`).
+`review.py gate <tag>` must pass before delivery. It checks: the original is unchanged; the request is recorded; inventory, references and signals ran; every required claim has a verdict from the vocabulary with valid evidence (a source note that exists, a reference row, a DOI or a URL); unverifiable rows say where you searched; theses were stated (standard and deep); references have *Supports* filled and every registered trial is compared with the text (standard and deep); central confirmed claims rest on a source you read (deep); the report has every section marker, names every problem claim and every flagged reference, shows the computed overall grade, and carries no chatbot residue, placeholders or process notes. With a rewrite, it also checks `revised.md` (see `rewrite.md`).
 
 A failing check is fixed by doing the work it names, never by editing a ledger to make it pass. If the work cannot be done (offline only, a paywall), the method section says so, and `gate --allow-offline` is the only exception the gate accepts.
 

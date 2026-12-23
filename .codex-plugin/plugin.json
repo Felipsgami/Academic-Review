@@ -1,0 +1,28 @@
+{
+  "name": "academic-review",
+  "version": "1.1.0",
+  "description": "Review an article, paper, thesis chapter or AI-generated report like a referee who checks everything, and deliver a graded report with evidence; a corrected version on request.",
+  "author": {
+    "name": "Felipsgami",
+    "url": "https://github.com/Felipsgami"
+  },
+  "homepage": "https://github.com/Felipsgami/Academic-Review",
+  "repository": "https://github.com/Felipsgami/Academic-Review",
+  "license": "MIT",
+  "keywords": ["peer-review", "fact-checking", "references", "citations", "retractions", "codex", "claude-code", "agent-skills", "portuguese", "spanish", "french", "german", "multilingual"],
+  "skills": "./",
+  "interface": {
+    "displayName": "Academic Review",
+    "shortDescription": "Check a text's references, facts and claims, and grade it with evidence",
+    "longDescription": "Turns every checkable sentence into a ledger row, checks each reference in Crossref and OpenAlex (existence, metadata, retraction, correction) and reconciles citations with the list, verifies claims against the sources with neutral questions, finds status errors (analogy as definition, dispute as consensus, schemes and laws with the wrong author) and the controversies the text hides, checks reasoning and statistics, and reports signs of AI writing without treating them as defects. Grades are computed from the ledgers, and a gate refuses a report until every finding has evidence. On request, a patched corrected version with a change log and a fact guard. Works in English, Portuguese, Spanish, French and German.",
+    "developerName": "Felipsgami",
+    "category": "Research",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/Felipsgami/Academic-Review",
+    "defaultPrompt": [
+      "Review this article and check its references: ",
+      "Review this paper and give me a corrected version: ",
+      "Revise este artigo e confira as referências: "
+    ]
+  }
+}

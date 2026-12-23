@@ -7,8 +7,8 @@
 <p align="center">
 <img src="https://img.shields.io/badge/references-4%20levels%20checked-C42021" alt="references checked at 4 levels">
 <img src="https://img.shields.io/badge/verdicts-11%2C%20each%20with%20evidence-A8842F" alt="11 verdicts">
-<img src="https://img.shields.io/badge/gate-27%20checks-2E5A55" alt="27 gate checks">
-<img src="https://img.shields.io/badge/tests-22-2E5A55" alt="22 tests">
+<img src="https://img.shields.io/badge/gate-28%20checks-2E5A55" alt="28 gate checks">
+<img src="https://img.shields.io/badge/tests-30-2E5A55" alt="30 tests">
 <img src="https://img.shields.io/badge/access-legal%20only-2E5A55" alt="legal access only">
 <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
 <img src="https://img.shields.io/badge/python-3.9%2B%2C%20stdlib%20only-blue" alt="python 3.9+, standard library only">
@@ -22,7 +22,7 @@ It runs in any agent that reads the open [Agent Skills](https://agentskills.io/)
 
 | | |
 |---|---|
-| **Checks references** | existence (Crossref, doi.org), metadata, retractions and corrections (Crossref, OpenAlex), and whether each source says what it is cited for |
+| **Checks references** | existence (Crossref, doi.org), metadata, retractions and corrections (Crossref, OpenAlex, MEDLINE), and whether each source says what it is cited for |
 | **Checks claims** | every checkable sentence becomes a ledger row with one of 11 verdicts and the evidence for it |
 | **Finds** | status errors, hidden controversies, conclusions that outrun the data, statistical misreadings, fabricated or duplicated references |
 | **Grades** | accuracy, status, bibliography and verifiability, computed from the ledgers, never typed by the reviewer |
@@ -45,6 +45,8 @@ AI made these errors cheaper to produce and harder to see: a generated reference
 <p align="center"><img src="assets/references.svg" alt="Four levels of reference checking: exists, metadata, retracted or corrected (mechanical), and says what the sentence says (the reviewer reads it)" width="100%"></p>
 
 **References.** `review.py refs` checks every entry in Crossref and OpenAlex and reconciles the citations in the body with the list: citations with no entry, entries never cited, an author cited with another year, duplicates, one DOI on two different works, and the traces a tool leaves in a list it built (access dates of 1970, "summary obtained via web search"). Then the reviewer reads each cited source where the text leans on it and records whether it supports the sentence: the level no tool can do.
+
+**The public record.** For papers in the life sciences, `refs` also reads what MEDLINE links to each one, through Europe PMC: errata the publisher never registered, retractions, and published comments, which are leads to a dispute. A cited preprint is searched for its published version. When the text cites a clinical trial, or prints its number, `temp/trials.md` shows the outcomes and the enrolment registered at ClinicalTrials.gov, for the reviewer to compare with what the text says was found; the gate waits for that comparison.
 
 **Claims.** `review.py inventory` turns every checkable sentence into a row of `claims.md`: numbers, dates, citations, quotations, named laws and effects, numbered schemes, anonymous authority, attributions. The reviewer adds the text's theses and marks the central claims. Each row then gets one verdict, and the evidence for it:
 
@@ -84,7 +86,7 @@ Red steps are mechanical; the others are the reviewer's reading, written to a le
 | `standard` | every row | + whether each cited source supports the text | an article, a chapter |
 | `deep` | every row | + the full text read for every central claim, and the literature the text should have cited | a thesis chapter, a paper before submission |
 
-**The gate** (`review.py gate`) runs up to 27 checks and refuses delivery until they pass: the original unchanged, every required claim judged with valid evidence, unverifiable claims with the scope of the search, theses stated, references judged, every problem claim and flagged reference named in the report, the computed grade shown as computed, no chatbot residue; and, with a corrected version, every problem handled in the change log, false sentences gone, no number or DOI added without a source, no new AI tells. A failing check is fixed by doing the work it names, never by editing a ledger.
+**The gate** (`review.py gate`) runs up to 28 checks and refuses delivery until they pass: the original unchanged, every required claim judged with valid evidence, unverifiable claims with the scope of the search, theses stated, references judged, every problem claim and flagged reference named in the report, the computed grade shown as computed, no chatbot residue; and, with a corrected version, every problem handled in the change log, false sentences gone, no number or DOI added without a source, no new AI tells. A failing check is fixed by doing the work it names, never by editing a ledger.
 
 ## Grades
 
@@ -181,6 +183,7 @@ academic-review/
 
 - The reviewer judges support by reading. A paywalled source is reported as unchecked or read through an open secondary source, said as such; it is never guessed and never fetched from a shadow library.
 - Crossref and OpenAlex cover most journal articles and few books, chapters, reports and web pages; those are checked by hand, and the report says so.
+- Trials are looked up in ClinicalTrials.gov only; one registered elsewhere (ISRCTN, EudraCT, ReBEC) is listed as not found there, to be checked by hand.
 - The engine's sweeps use patterns in English, Portuguese, Spanish, French and German. Other languages get the reference checks and the reviewer's reading, without the sweeps.
 - The grades measure what the ledgers record. A review that checked few claims has a grade built on few claims; the verifiability score and the "what could not be checked" section show it.
 - The example is one article written by the skill's author. There is no benchmark of whole reviews yet.

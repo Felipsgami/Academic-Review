@@ -58,6 +58,31 @@ def fake_get(self, host, path, params=None):
     return {"status": 404}
 
 
+TRIAL = {"hasResults": True, "protocolSection": {
+    "identificationModule": {"nctId": "NCT01234567", "briefTitle": "A trial"},
+    "statusModule": {"overallStatus": "COMPLETED", "studyFirstSubmitDate": "2019-05-01", "startDateStruct": {"date": "2019-01"}},
+    "designModule": {"enrollmentInfo": {"count": 59, "type": "ACTUAL"}},
+    "outcomesModule": {"primaryOutcomes": [{"measure": "Change in score A", "timeFrame": "6 weeks"}], "secondaryOutcomes": [{"measure": "Score B"}]},
+    "referencesModule": {"references": [{"pmid": "111", "type": "RESULT"}, {"pmid": "222", "type": "BACKGROUND"}]}}}
+
+
+def with_registries(records, trials=None, down=()):
+    """fake_get plus Europe PMC records (by a piece of the query) and ClinicalTrials.gov studies."""
+    def get(self, host, path, params=None):
+        if host in down:
+            return {"status": 503}
+        if host == "www.ebi.ac.uk":
+            q = params["query"].lower()
+            return {"status": 200, "data": {"resultList": {"result": [r for k, r in records if k.lower() in q]}}}
+        if host == "clinicaltrials.gov":
+            if path.endswith("/studies"):
+                return {"status": 200, "data": {"studies": list((trials or {}).values())}}
+            t = (trials or {}).get(path.rsplit("/", 1)[1])
+            return {"status": 200, "data": t} if t else {"status": 404}
+        return fake_get(self, host, path, params)
+    return get
+
+
 def quiet(fn, *a):
     buf = io.StringIO()
     code = 0
@@ -194,6 +219,68 @@ class References(Base):
         self.assertIn("another work", d["refs"][0]["metadata"])
 
 
+class Registries(Base):
+    AZ = "10.1002/cne.21974"
+
+    def refs(self, records, trials=None, down=(), text=ARTICLE):
+        w = self.make(text)
+        with mock.patch.object(R.Net, "get", with_registries(records, trials, down)):
+            code, out = quiet(R.cmd_refs, Namespace(tag="t", offline=False))
+        self.assertEqual(code, 0, out)
+        d = json.loads((w / "temp" / "references.json").read_text(encoding="utf-8"))
+        return w, d, {x["id"]: x for x in d["refs"]}
+
+    def test_notice_only_medline_has(self):
+        rec = {"source": "MED", "id": "1", "pmid": "1", "commentCorrectionList": {"commentCorrection": [
+            {"type": "Erratum in", "reference": "J Comp Neurol. 2010. doi: 10.1002/err.1"},
+            {"type": "Retraction of", "reference": "Other. doi: 10.1002/other"},
+            {"type": "Comment in", "reference": "Nature. 2011. doi: 10.1038/com.1", "id": "9"}]}}
+        _, _, by = self.refs([(self.AZ, rec)])
+        self.assertEqual(by["R1"]["editorial"], "ERRATUM 10.1002/err.1")
+        self.assertTrue(any("10.1038/com.1" in n for n in by["R1"]["notes"]))
+
+    def test_same_notice_not_listed_twice(self):
+        rec = {"source": "MED", "id": "2", "pubTypeList": {"pubType": ["Retracted Publication"]}, "commentCorrectionList": {"commentCorrection": [
+            {"type": "Retraction in", "reference": "Lancet. 2010. doi: 10.1016/S0140-6736(10)60175-4"}]}}
+        _, _, by = self.refs([("s0140-6736(97)11096-0", rec)])
+        self.assertEqual(by["R3"]["editorial"].count("RETRACT"), 1)
+
+    def test_service_down_is_said(self):
+        _, _, by = self.refs([], down=("www.ebi.ac.uk",))
+        self.assertTrue(any("Europe PMC not checked (503)" in n for n in by["R1"]["notes"]))
+
+    def test_openalex_refusal_is_said(self):
+        w, _, _ = self.refs([], down=("api.openalex.org",))
+        self.assertIn("was not checked (503) for R1", (w / "temp" / "references.md").read_text(encoding="utf-8"))
+
+    def test_trial_table_and_background_link(self):
+        rec = lambda pmid: {"source": "MED", "id": pmid, "pmid": pmid, "pubTypeList": {"pubType": ["Randomized Controlled Trial"]}}
+        w, d, _ = self.refs([(self.AZ, rec("111"))], {"NCT01234567": TRIAL})
+        self.assertEqual([t["nct"] for t in d["trials"]], ["NCT01234567"])
+        self.assertTrue(d["trials"][0]["late"])
+        self.assertIn("Change in score A [6 weeks]", (w / "temp" / "trials.md").read_text(encoding="utf-8"))
+        _, d, _ = self.refs([(self.AZ, {**rec("111"), "pubYear": "2009"})], {"NCT01234567": TRIAL})
+        self.assertEqual(d["trials"], [], "a trial cannot start after its own report")
+        w, d, _ = self.refs([(self.AZ, rec("222"))], {"NCT01234567": TRIAL})
+        self.assertEqual(d["trials"], [])
+        self.assertIn("no registration found", (w / "temp" / "trials.md").read_text(encoding="utf-8"))
+
+    def test_number_in_the_text_that_does_not_exist(self):
+        w, d, _ = self.refs([], {}, text=ARTICLE.replace("Studies show", "In NCT09999999, studies show"))
+        self.assertIn("NOT FOUND", d["trials"][0]["problem"])
+        self.assertEqual(R.parse_trials(w / "temp" / "trials.md")["NCT09999999"]["agrees"], "?")
+
+    def test_preprint_candidate_and_silence(self):
+        msg = {"title": ["Large preprint about cortical neuron counting methods"], "type": "posted-content", "author": [{"family": "Doe"}]}
+        pub = {"source": "MED", "id": "3", "doi": "10.1000/final", "pubYear": "2022", "title": "Preprint about cortical neuron counting methods, large"}
+        for recs, want in (([("cortical", pub)], "possibly published as 10.1000/final"), ([], "does not prove")):
+            r = {"notes": []}
+            net = R.Net(self.dir / "c.json")
+            with mock.patch.object(R.Net, "get", with_registries(recs)):
+                R.preprint_note(r, msg, net)
+            self.assertIn(want, r["notes"][0])
+
+
 def fill(w, verdicts, evidence="R1", note=""):
     lines = []
     for ln in (w / "claims.md").read_text(encoding="utf-8").splitlines():
@@ -302,6 +389,21 @@ class Gate(Base):
         (w / "report.md").write_text(rep, encoding="utf-8")
         code, out = self.gate()
         self.assertIn("FAIL  report-covers-problems", out)
+
+    def test_trials_must_be_compared(self):
+        w = self.full()
+        p = w / "temp" / "references.json"
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["trials"] = [{"nct": "NCT01234567", "linked": ["R1"], "primary": ["A"], "secondary": [], "enrolment": "59", "registered": "", "start": "",
+                        "late": False, "status": "COMPLETED", "results": True}]
+        p.write_text(json.dumps(d), encoding="utf-8")
+        R.write_trials(w, "t", d["trials"], [])
+        self.assertIn("FAIL  trials-compared", self.gate()[1])
+        t = w / "temp" / "trials.md"
+        t.write_text(t.read_text(encoding="utf-8").replace("| ? |  |", "| no | the text leads with a secondary outcome |"), encoding="utf-8")
+        self.assertIn("PASS  trials-compared", self.gate()[1])
+        R.write_trials(w, "t", d["trials"], [])   # a second run of refs keeps the judgement
+        self.assertEqual(R.parse_trials(t)["NCT01234567"]["agrees"], "no")
 
     def test_offline_refs_need_permission(self):
         w = self.full()

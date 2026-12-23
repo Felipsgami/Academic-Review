@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 · 2026-12-23
+
+### Added
+- **Notices from MEDLINE** (through Europe PMC) as another source of editorial state in `refs`: retractions, errata and expressions of concern the publisher did not register in Crossref. Published comments on a cited paper are listed as leads to a dispute.
+- **Registered trials** (`temp/trials.md`): for each trial the text cites or numbers, the primary and secondary outcomes, enrolment, dates and status at ClinicalTrials.gov, to compare with the text. New gate check `trials-compared` (standard and deep), up to 28 checks in all.
+- **Preprints**: the published version, by Crossref's link or as a title match to open.
+- An entry Crossref does not know is looked up in Europe PMC by title, year and first author.
+
+### Fixed
+- A service that refuses to answer (OpenAlex's daily limit, for one) is now named under the table; before, its silence read as a clean result. After three refusals the host is asked once per entry instead of three times.
+
+### Tests
+- 30, offline.
+
 ## 1.0.0 · 2026-12-09
 
 First public version.

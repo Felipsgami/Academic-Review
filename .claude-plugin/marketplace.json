@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "academic-review",
+  "owner": {
+    "name": "Felipsgami",
+    "url": "https://github.com/Felipsgami"
+  },
+  "description": "Install Academic Review as a Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "academic-review",
+      "source": "./",
+      "description": "Review a text like a referee who checks everything: references, facts, status, controversies, reasoning, AI signals.",
+      "license": "MIT",
+      "keywords": ["peer-review", "fact-checking", "references", "academic-writing"]
+    }
+  ]
+}

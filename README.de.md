@@ -8,8 +8,8 @@
 <a href="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml"><img src="https://github.com/Felipsgami/Academic-Review/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 <img src="https://img.shields.io/badge/Quellen-4%20Ebenen%20gepr%C3%BCft-C42021" alt="Quellen auf 4 Ebenen geprüft">
 <img src="https://img.shields.io/badge/Urteile-11%2C%20jedes%20mit%20Beleg-A8842F" alt="11 Urteile">
-<img src="https://img.shields.io/badge/Schranke-27%20Pr%C3%BCfungen-2E5A55" alt="27 Prüfungen">
-<img src="https://img.shields.io/badge/Tests-22-2E5A55" alt="22 Tests">
+<img src="https://img.shields.io/badge/Schranke-28%20Pr%C3%BCfungen-2E5A55" alt="28 Prüfungen">
+<img src="https://img.shields.io/badge/Tests-30-2E5A55" alt="30 Tests">
 <img src="https://img.shields.io/badge/Zugang-nur%20legal-2E5A55" alt="nur legaler Zugang">
 <img src="https://img.shields.io/badge/Lizenz-MIT-blue" alt="MIT">
 <img src="https://img.shields.io/badge/python-3.9%2B%2C%20nur%20Standardbibliothek-blue" alt="Python 3.9+, nur Standardbibliothek">
@@ -23,7 +23,7 @@ Sie läuft in jedem Agenten, der das offene Format [Agent Skills](https://agents
 
 | | |
 |---|---|
-| **Prüft Quellen** | Existenz (Crossref, doi.org), Metadaten, Rückzüge und Korrekturen (Crossref, OpenAlex) und ob jede Quelle sagt, wofür sie zitiert wird |
+| **Prüft Quellen** | Existenz (Crossref, doi.org), Metadaten, Rückzüge und Korrekturen (Crossref, OpenAlex, MEDLINE) und ob jede Quelle sagt, wofür sie zitiert wird |
 | **Prüft Aussagen** | jeder prüfbare Satz wird eine Zeile im Register, mit einem von 11 Urteilen und dem Beleg dafür |
 | **Findet** | Statusfehler, verschwiegene Kontroversen, Schlüsse, die über die Daten hinausgehen, statistische Fehllesungen, erfundene oder doppelte Quellen |
 | **Benotet** | Genauigkeit, Status, Bibliografie und Prüfbarkeit, aus den Registern berechnet, nie vom Gutachter eingetippt |
@@ -46,6 +46,8 @@ KI hat diese Fehler billiger gemacht und schwerer sichtbar: Eine generierte Lite
 <p align="center"><img src="assets/references.svg" alt="Vier Ebenen der Quellenprüfung: existiert, Metadaten, zurückgezogen oder korrigiert (mechanisch) und sagt, was der Satz sagt (der Gutachter liest)" width="100%"></p>
 
 **Quellen.** `review.py refs` fragt jeden Eintrag bei Crossref und OpenAlex ab und gleicht die Zitate im Text mit der Liste ab: Zitate ohne Eintrag, nie zitierte Einträge, ein Autor mit anderem Jahr, Dubletten, eine DOI auf zwei verschiedenen Werken und die Spuren, die ein Werkzeug in einer selbst gebauten Liste hinterlässt (Zugriffsdaten von 1970, „Zusammenfassung per Websuche erhalten“). Danach liest der Gutachter jede zitierte Quelle dort, wo der Text sich auf sie stützt, und hält fest, ob sie den Satz trägt: die Ebene, die kein Werkzeug leistet.
+
+**Das öffentliche Register.** Bei Arbeiten aus den Lebenswissenschaften liest `refs` über Europe PMC auch, was MEDLINE mit jeder verknüpft: Errata, die der Verlag nie gemeldet hat, Rückzüge und veröffentlichte Kommentare, die Hinweise auf einen Streit sind. Zu einem zitierten Preprint wird die veröffentlichte Fassung gesucht. Zitiert der Text eine klinische Studie oder nennt er ihre Nummer, zeigt `temp/trials.md` die bei ClinicalTrials.gov registrierten Endpunkte und die Teilnehmerzahl, damit der Gutachter sie mit dem vergleicht, was der Text als Befund angibt; die Schranke wartet auf diesen Vergleich.
 
 **Aussagen.** `review.py inventory` macht aus jedem prüfbaren Satz eine Zeile in `claims.md`: Zahlen, Daten, Zitate, wörtliche Zitate, benannte Gesetze und Effekte, nummerierte Schemata, anonyme Autorität, Zuschreibungen. Der Gutachter ergänzt die Thesen des Textes und markiert die zentralen Aussagen. Jede Zeile bekommt dann ein Urteil und den Beleg dafür:
 
@@ -85,7 +87,7 @@ Rote Schritte sind mechanisch; die übrigen sind die Lektüre des Gutachters, fe
 | `standard` | jede Zeile | + ob jede zitierte Quelle den Text trägt | ein Artikel, ein Kapitel |
 | `deep` | jede Zeile | + der Volltext für jede zentrale Aussage gelesen, und die Literatur, die der Text hätte zitieren müssen | ein Dissertationskapitel, ein Paper vor der Einreichung |
 
-**Die Schranke** (`review.py gate`) führt bis zu 27 Prüfungen aus und lässt die Auslieferung erst zu, wenn sie bestehen: Original unverändert, jede geforderte Aussage mit gültigem Beleg beurteilt, nicht prüfbare mit dem Umfang der Suche, Thesen benannt, Quellen beurteilt, jede problematische Aussage und jede markierte Quelle im Bericht genannt, die berechnete Note so gezeigt, wie sie berechnet wurde, keine Chatbot-Rückstände; und mit korrigierter Fassung: jedes Problem im Änderungsprotokoll behandelt, falsche Sätze entfernt, keine Zahl und keine DOI ohne Quelle hinzugefügt, keine neuen KI-Tics. Eine fehlgeschlagene Prüfung wird behoben, indem man die Arbeit tut, die sie nennt, nie durch das Bearbeiten eines Registers.
+**Die Schranke** (`review.py gate`) führt bis zu 28 Prüfungen aus und lässt die Auslieferung erst zu, wenn sie bestehen: Original unverändert, jede geforderte Aussage mit gültigem Beleg beurteilt, nicht prüfbare mit dem Umfang der Suche, Thesen benannt, Quellen beurteilt, jede problematische Aussage und jede markierte Quelle im Bericht genannt, die berechnete Note so gezeigt, wie sie berechnet wurde, keine Chatbot-Rückstände; und mit korrigierter Fassung: jedes Problem im Änderungsprotokoll behandelt, falsche Sätze entfernt, keine Zahl und keine DOI ohne Quelle hinzugefügt, keine neuen KI-Tics. Eine fehlgeschlagene Prüfung wird behoben, indem man die Arbeit tut, die sie nennt, nie durch das Bearbeiten eines Registers.
 
 ## Noten
 
@@ -180,6 +182,7 @@ academic-review/
 
 - Der Gutachter beurteilt die Stützung durch Lesen. Eine Quelle hinter einer Paywall wird als ungeprüft vermerkt oder über eine offene Sekundärquelle gelesen, und das wird gesagt; sie wird nie erraten und nie aus einer Schattenbibliothek geholt.
 - Crossref und OpenAlex decken die meisten Zeitschriftenartikel ab, aber wenige Bücher, Kapitel, Berichte und Webseiten; diese werden von Hand geprüft, und der Bericht sagt es.
+- Studien werden nur in ClinicalTrials.gov gesucht; eine anderswo registrierte (ISRCTN, EudraCT, ReBEC) steht dort als nicht gefunden und ist von Hand zu prüfen.
 - Die Durchsuchungen des Motors nutzen Muster auf Englisch, Portugiesisch, Spanisch, Französisch und Deutsch. Andere Sprachen bekommen die Quellenprüfung und die Lektüre des Gutachters, ohne die Durchsuchungen.
 - Die Noten messen, was die Register festhalten. Eine Begutachtung, die wenige Aussagen geprüft hat, hat eine Note auf wenigen Aussagen; die Prüfbarkeit und der Abschnitt „was nicht geprüft werden konnte“ zeigen es.
 - Das Beispiel ist ein Artikel des Skill-Autors. Einen Benchmark ganzer Begutachtungen gibt es noch nicht.

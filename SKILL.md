@@ -47,7 +47,7 @@ A text can be well written, well cited and still wrong: the source exists but sa
 | # | Step | Command | Procedure |
 |---|---|---|---|
 | 1 | **Inventory**: every checkable sentence becomes a row; you add the central theses and mark the central claims | `review.py inventory <tag>` | `references/intake.md` |
-| 2 | **References**: existence, metadata, retraction and correction, citations against the list, fabrication signatures; then you read each cited source where the text leans on it and fill *Supports* | `review.py refs <tag>` | `references/bibliography.md` |
+| 2 | **References**: existence, metadata, retraction and correction, citations against the list, fabrication signatures, preprints since published, registered trials to compare (`temp/trials.md`); then you read each cited source where the text leans on it and fill *Supports* | `review.py refs <tag>` | `references/bibliography.md` |
 | 3 | **Verification**: each claim checked against the source it cites or, if it cites none, against the best source you can find; verdict and evidence in `claims.md` | (Rigorous-Research `scholar`, `fulltext`, `fetch`) | `references/verification.md` |
 | 4 | **Status and controversy**: the sweeps in `temp/inventory.md`, the five status questions on every central claim, the disagreements the text hides | `temp/status.md` | `references/status-and-controversy.md`, `references/known-cases.md` |
 | 5 | **Coherence and reasoning**: thesis against evidence, conclusions that outrun the data, statistics, internal contradictions | `temp/coherence.md` | `references/coherence.md` |
